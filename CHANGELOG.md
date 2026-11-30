@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-11-30
+
+### Changed
+
+- CI: updated the pinned GitHub Actions (including zizmor 0.8.1). No app changes.
+
 ## [0.2.0] - 2026-10-28
 
 ### Changed
@@ -63,7 +69,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Third-party keyboards disabled; Keychain cleared after a reinstall; debug launch arguments
   compiled into Debug builds only; privacy manifests for all targets.
 
-[Unreleased]: https://github.com/theexiile1305/zwischenzeit/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/theexiile1305/zwischenzeit/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/theexiile1305/zwischenzeit/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/theexiile1305/zwischenzeit/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/theexiile1305/zwischenzeit/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/theexiile1305/zwischenzeit/compare/v0.1.0...v0.1.1
