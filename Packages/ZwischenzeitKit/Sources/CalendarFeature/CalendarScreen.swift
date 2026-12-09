@@ -225,11 +225,7 @@ public struct CalendarScreen: View {
             }
         } label: {
             let viewed = model.reference.employee(model.employeeID)
-            Text(viewed?.initials ?? "?")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(model.isViewingOwner ? DS.Color.text : DS.Color.accent)
-                .frame(width: 32, height: 32)
-                .background(Circle().fill(model.isViewingOwner ? DS.Color.textMuted.opacity(0.15) : DS.Color.accent.opacity(0.15)))
+            DSAvatarBadge(initials: viewed?.initials ?? "?", isHighlighted: !model.isViewingOwner)
                 .frame(width: 44, height: 44)
         }
         .accessibilityLabel("Kalender von \(model.reference.employee(model.employeeID)?.displayName ?? "")")
