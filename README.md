@@ -34,8 +34,8 @@ The user interface is German, because TTools is used in German-speaking practice
 
 ## Features
 
-- **Agenda, day, week and month views** of the signed-in therapist's appointments, with a
-  next-up card, free gaps and pauses.
+- **Agenda, day, week and month views** of the signed-in therapist's appointments (colleagues'
+  calendars can be viewed read-only), with a next-up card, free gaps and pauses.
 - **Check-in status**: see at a glance whether the next patient is already waiting.
 - **Appointment details**: treatments, room, prescription progress (n of m sessions) with
   first/last-session hints.
