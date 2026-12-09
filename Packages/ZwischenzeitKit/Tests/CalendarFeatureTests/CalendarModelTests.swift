@@ -18,6 +18,14 @@ private func model(today: Int = 14, mode: CalendarMode = .week, limit: Int? = ni
 }
 
 @MainActor
+private func waitUntilLoaded(_ m: CalendarModel) async throws {
+    for _ in 0..<200 where m.state != .loaded {
+        try await Task.sleep(for: .milliseconds(10))
+    }
+    #expect(m.state == .loaded)
+}
+
+@MainActor
 @Suite struct CalendarModelTests {
     @Test func switchingToAColleagueKeepsTheOwner() {
         let m = model()
@@ -25,6 +33,17 @@ private func model(today: Int = 14, mode: CalendarMode = .week, limit: Int? = ni
         m.employeeID = EmployeeID("e2")
         #expect(!m.isViewingOwner)
         #expect(m.ownerID == EmployeeID("e1"))
+    }
+
+    @Test func switchingEmployeeReloadsTheirCalendar() async throws {
+        let m = model()
+        m.reload()
+        try await waitUntilLoaded(m)
+        let own = m.appointments.map(\.id)
+        m.employeeID = EmployeeID("e2")
+        try await waitUntilLoaded(m)
+        #expect(m.appointments.allSatisfy { $0.services.contains { $0.employeeID == EmployeeID("e2") } })
+        #expect(m.appointments.map(\.id) != own)
     }
 
     @Test func switcherListsTheOwnerFirst() {
