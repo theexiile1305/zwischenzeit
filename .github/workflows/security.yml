@@ -40,7 +40,7 @@ jobs:
           tar -xzf gitleaks.tar.gz -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" git --no-banner --redact --exit-code 1 \
             --report-format sarif --report-path gitleaks.sarif .
-      - uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         if: always() && hashFiles('gitleaks.sarif') != ''
         with:
           sarif_file: gitleaks.sarif
@@ -62,7 +62,7 @@ jobs:
           pipx run "semgrep==${SEMGREP_VERSION}" scan --metrics=off --error \
             --config p/swift --config p/secrets --config p/github-actions --config p/python \
             --sarif --output semgrep.sarif
-      - uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         if: always() && hashFiles('semgrep.sarif') != ''
         with:
           sarif_file: semgrep.sarif
@@ -87,7 +87,7 @@ jobs:
           export PATH="$RUNNER_TEMP/mobsf/bin:$PATH"
           semgrep --version
           mobsfscan --config .mobsf --sarif --output mobsfscan.sarif App Packages/ZwischenzeitKit/Sources
-      - uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         if: always() && hashFiles('mobsfscan.sarif') != ''
         with:
           sarif_file: mobsfscan.sarif
