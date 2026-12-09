@@ -142,3 +142,22 @@ struct PressScaleStyle: ButtonStyle {
             .animation(.spring(response: 0.3, dampingFraction: 0.85), value: configuration.isPressed)
     }
 }
+
+/// Round initials badge for an employee. Tinted while a colleague (not the owner) is shown.
+public struct DSAvatarBadge: View {
+    let initials: String
+    let isHighlighted: Bool
+
+    public init(initials: String, isHighlighted: Bool = false) {
+        self.initials = initials
+        self.isHighlighted = isHighlighted
+    }
+
+    public var body: some View {
+        Text(initials)
+            .font(.caption.weight(.bold))
+            .foregroundStyle(isHighlighted ? DS.Color.accent : DS.Color.text)
+            .frame(width: 32, height: 32)
+            .background(Circle().fill(isHighlighted ? DS.Color.accent.opacity(0.15) : DS.Color.textMuted.opacity(0.15)))
+    }
+}

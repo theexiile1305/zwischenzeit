@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A native SwiftUI client ("Zwischenzeit") for the existing TTools practice-management backend at `https://www.ttools.app`: an iOS/iPadOS appointment calendar plus a watchOS "next appointment" app and widget. German UI.
 
 Standing decisions:
-- **Own calendar.** The app shows the calendar of the signed-in employee. There is no employee switcher.
+- **Own calendar first, colleagues read-only.** The app opens on the calendar of the signed-in employee. A header button (`CalendarScreen.employeeMenu`) switches to a colleague's calendar, in memory only. The documentation text can only be written in the own calendar (`AppointmentDetailModel.canEditDocumentation`). The watch always gets the owner's appointments.
 - **Read-only, with one exception.** The app never creates, edits or deletes backend data, except the treatment documentation text (`TToolsAPI.saveDocumentation`). The other non-GET calls are `rest/login`, `rest/mfa`, `rest/revalidate` and `rest/logout`. Do not add other write endpoints. The backend has no documentation endpoint, so the save resends the whole Termin (see "Backend contract").
 - **Unofficial client.** The project is not affiliated with the TTools vendor. The contract (see "Backend contract") mirrors what the TTools web client sends. Only test with your own account; never probe the backend beyond what the app does. Keep that section current when the contract changes.
 
@@ -87,7 +87,7 @@ Launch arguments (Debug builds only, via `AppModel.launchArguments`), read in `A
   - `MockAPI/MockTToolsAPI`: a deterministic fake seed, used for previews, tests and screenshots. Employee `e1` is "Anna Hartmann".
   - `LiveAPI/LiveTToolsAPI`: the real backend.
 - `App/iOS/AppModel.swift` is the single place that picks one. It holds session state, the owner, the app lock and watch sync.
-- **Owner:** `AppModel.owner` is the session's employee. `owner.id` drives the calendar, the detail screen and the watch sync.
+- **Owner:** `AppModel.owner` is the session's employee. `owner.id` is the default calendar and drives the watch sync. `CalendarModel.employeeID` is the viewed employee (calendar, detail screen); `CalendarModel.ownerID` stays the owner.
 - German user-facing error strings live in the `APIError.message` extension in `Domain/APIErrorMessage.swift`.
 
 **LiveAPI internals:**

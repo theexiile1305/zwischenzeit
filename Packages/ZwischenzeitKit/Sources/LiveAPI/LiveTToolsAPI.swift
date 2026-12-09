@@ -154,7 +154,7 @@ public actor LiveTToolsAPI: TToolsAPI {
         let mine = mapped.filter { a in a.services.contains { $0.employeeID == employee } && a.start < range.end && a.end > range.start }
         let staff = Set(mapped.flatMap { $0.services.map(\.employeeID) })
         let noEmployee = mapped.filter { $0.services.contains { $0.employeeID.raw.isEmpty } }.count
-        liveLog.info("appointments: \(raw.count) termine, \(mapped.count) mapped, \(mine.count) for employee; \(staff.count) employees in data, own id present: \(staff.contains(employee)), own id length \(employee.raw.count), without employee: \(noEmployee)")
+        liveLog.info("appointments: \(raw.count) termine, \(mapped.count) mapped, \(mine.count) for employee; \(staff.count) employees in data, without employee: \(noEmployee)")
         return mine.sorted { ($0.start, $0.id.raw) < ($1.start, $1.id.raw) }
     }
 

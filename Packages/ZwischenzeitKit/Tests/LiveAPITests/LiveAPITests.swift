@@ -225,6 +225,24 @@ private func api(_ store: InMemoryTokenStore) -> LiveTToolsAPI {
         #expect(StubProtocol.paths().count == 2)
     }
 
+    @Test func blockedIntervalsOfAColleagueUseTheirAbsencesAndShareTheDayCache() async throws {
+        let fixtureData = try fixture("termine-day")
+        let urlaub = json([["id": 1, "datum": "2026-10-14 00:00", "von": "2026-10-14 13:00", "bis": "2026-10-14 15:30"]])
+        StubProtocol.reset { r in
+            if r.url!.path == "/ttools/rest/mitarbeiter/urlaub/m9" { return (200, urlaub) }
+            let date = URLComponents(url: r.url!, resolvingAgainstBaseURL: false)!.queryItems?.first { $0.name == "date" }?.value
+            return (200, date == "2026-10-14" ? fixtureData : json(["termine": []]))
+        }
+        let live = api(InMemoryTokenStore(Tokens(accessToken: jwt(["mitarbeiter": "m7"]), refreshToken: "R")))
+        let oneDay = DateInterval(start: day, end: PracticeCalendar.calendar.date(byAdding: .day, value: 1, to: day)!)
+        _ = try await live.appointments(for: EmployeeID("m7"), in: oneDay)
+        let blocked = try await live.blockedIntervals(for: EmployeeID("m9"), in: oneDay)
+        #expect(blocked.contains { $0.start == PracticeCalendar.date(on: day, hour: 13, minute: 0) })
+        // One day request (cached for the colleague) plus the absence request.
+        #expect(StubProtocol.paths().filter { $0.contains("urlaub/m9") }.count == 1)
+        #expect(StubProtocol.paths().filter { $0.contains("rest/Termine") }.count == 1)
+    }
+
     // MARK: Documentation write
 
     /// Synthetic Termin with fields the DTOs never decode; all of them must survive the PUT.

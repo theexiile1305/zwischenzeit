@@ -75,6 +75,12 @@ public struct DesignGalleryView: View {
                 }
                 .frame(width: 220)
             }
+            section("Avatar badge") {
+                HStack(spacing: DS.Space.s8) {
+                    DSAvatarBadge(initials: "AH")
+                    DSAvatarBadge(initials: "JK", isHighlighted: true)
+                }
+            }
             section("Buttons") {
                 HStack(spacing: DS.Space.s8) {
                     DSButton("Anmelden") {}

@@ -16,14 +16,17 @@ public final class AppointmentDetailModel {
     public let reference: ReferenceData
     /// Whose calendar this is (the signed-in employee). Their own name is not repeated on the services.
     public let ownerID: EmployeeID?
+    /// Documentation can only be written in the own calendar.
+    public let canEditDocumentation: Bool
     let now: () -> Date
 
-    public init(id: AppointmentID, api: any TToolsAPI, reference: ReferenceData, ownerID: EmployeeID? = nil,
+    public init(id: AppointmentID, api: any TToolsAPI, reference: ReferenceData, ownerID: EmployeeID? = nil, canEditDocumentation: Bool = true,
                 now: @escaping () -> Date = { .now }) {
         self.id = id
         self.api = api
         self.reference = reference
         self.ownerID = ownerID
+        self.canEditDocumentation = canEditDocumentation
         self.now = now
     }
 
@@ -83,7 +86,7 @@ public struct AppointmentDetailView: View {
         #endif
         .task {
             if model.detail == nil { await model.load() }
-            if startEditing, editor == nil, let detail = model.detail { editor = model.editorModel(for: detail) }
+            if startEditing, model.canEditDocumentation, editor == nil, let detail = model.detail { editor = model.editorModel(for: detail) }
         }
         .sheet(item: $editor) { editor in
             DocumentationEditor(model: editor, treatment: model.treatmentName(editor.appointment))
@@ -160,7 +163,14 @@ public struct AppointmentDetailView: View {
 
             if a.kind == .treatment {
                 Section("Dokumentation") {
-                    if detail.documentation.isEmpty {
+                    if !model.canEditDocumentation {
+                        if detail.documentation.isEmpty {
+                            Text("Noch nichts dokumentiert").foregroundStyle(DS.Color.textMuted)
+                        } else {
+                            Text(detail.documentation).textSelection(.enabled)
+                        }
+                        Text("Nur im eigenen Kalender bearbeitbar.").font(.footnote).foregroundStyle(DS.Color.textMuted)
+                    } else if detail.documentation.isEmpty {
                         Button { editor = model.editorModel(for: detail) } label: {
                             Label {
                                 VStack(alignment: .leading, spacing: DS.Space.s2) {

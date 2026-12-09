@@ -36,7 +36,8 @@ The watch never talks to the backend and holds no credentials.
 | Network attacker | HTTPS only (asserted in `HTTPClient`), ATS defaults, TLS 1.2 minimum. Redirects are followed only to https on the same host (`RedirectGuard`), so the Bearer token never leaves the backend. |
 | Keystroke logging by third-party keyboards | Custom keyboards are disabled app-wide. |
 | Patient data in logs | OSLog only, with counts and decoding paths; no names, free text or tokens (`print` is banned by SwiftLint). |
-| Accidental writes to patient records | Read-only API surface except the documentation text, which is written with an optimistic conflict check. |
+| Accidental writes to patient records | Read-only API surface except the documentation text, which is written with an optimistic conflict check. In a colleague's calendar the editor is disabled (`canEditDocumentation`). |
+| Colleagues' patient data | The backend already returns the whole practice's day (`rest/Termine/?date=`); viewing a colleague's calendar is a client-side filter, adds no request except their absences, and the selection is kept in memory only. The watch payload stays owner-only. Access control for other employees' data is the backend's. |
 | Debug hooks in production | Launch arguments (`-mockAPI`, `-fixedNow`, `-route`, …) are compiled into Debug builds only. |
 | Supply chain | No third-party Swift dependencies; CI actions pinned by SHA, tool downloads pinned by SHA-256; Dependabot, CodeQL, Semgrep, mobsfscan, gitleaks, zizmor, OpenSSF Scorecard. |
 

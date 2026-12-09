@@ -18,7 +18,44 @@ private func model(today: Int = 14, mode: CalendarMode = .week, limit: Int? = ni
 }
 
 @MainActor
+private func waitUntilLoaded(_ m: CalendarModel) async throws {
+    for _ in 0..<200 where m.state != .loaded {
+        try await Task.sleep(for: .milliseconds(10))
+    }
+    #expect(m.state == .loaded)
+}
+
+@MainActor
 @Suite struct CalendarModelTests {
+    @Test func switchingToAColleagueKeepsTheOwner() {
+        let m = model()
+        #expect(m.isViewingOwner)
+        m.employeeID = EmployeeID("e2")
+        #expect(!m.isViewingOwner)
+        #expect(m.ownerID == EmployeeID("e1"))
+    }
+
+    @Test func switchingEmployeeReloadsTheirCalendar() async throws {
+        let m = model()
+        m.reload()
+        try await waitUntilLoaded(m)
+        let own = m.appointments.map(\.id)
+        m.employeeID = EmployeeID("e2")
+        try await waitUntilLoaded(m)
+        #expect(m.appointments.allSatisfy { $0.services.contains { $0.employeeID == EmployeeID("e2") } })
+        #expect(m.appointments.map(\.id) != own)
+    }
+
+    @Test func switcherListsTheOwnerFirst() {
+        let a = Employee(id: EmployeeID("e2"), displayName: "Jonas Keller", initials: "JK")
+        let b = Employee(id: EmployeeID("e1"), displayName: "Anna Hartmann", initials: "AH")
+        let m = model()
+        m.reference = ReferenceData(employees: [a, b])
+        #expect(m.selectableEmployees.map(\.id.raw) == ["e1", "e2"])
+        m.employeeID = a.id
+        #expect(m.headerSubtitle?.contains("Jonas Keller") == true)
+    }
+
     @Test func weekShowsMondayToFriday() {
         let m = model()
         #expect(m.days.map(dom) == [12, 13, 14, 15, 16])

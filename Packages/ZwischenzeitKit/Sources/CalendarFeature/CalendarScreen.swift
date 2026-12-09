@@ -205,12 +205,31 @@ public struct CalendarScreen: View {
             .accessibilityHint("Ansicht und Optionen")
             .popover(isPresented: $showZoom) { zoomPopover }
 
+            employeeMenu
+
             if let onSettings {
                 Button(action: onSettings) {
                     Image(systemName: "gearshape").font(.title3).frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("Einstellungen")
             }
+    }
+
+    /// Switch to a colleague's calendar (read-only). The badge is tinted while a colleague is shown.
+    private var employeeMenu: some View {
+        Menu {
+            Picker("Kalender von", selection: $model.employeeID) {
+                ForEach(model.selectableEmployees) { employee in
+                    Text(employee.id == model.ownerID ? "\(employee.displayName) (ich)" : employee.displayName).tag(employee.id)
+                }
+            }
+        } label: {
+            let viewed = model.reference.employee(model.employeeID)
+            DSAvatarBadge(initials: viewed?.initials ?? "?", isHighlighted: !model.isViewingOwner)
+                .frame(width: 44, height: 44)
+        }
+        .accessibilityLabel("Kalender von \(model.reference.employee(model.employeeID)?.displayName ?? "")")
+        .accessibilityHint("Kalender eines Kollegen anzeigen")
     }
 
     private func plainIcon(_ label: LocalizedStringKey, _ systemImage: String, action: @escaping () -> Void) -> some View {
