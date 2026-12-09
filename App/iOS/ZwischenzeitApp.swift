@@ -95,6 +95,7 @@ struct RootView: View {
                     }
                     .onAppear {
                         // The phone opens on the day as a list; the grids are one tap away.
+                        if let id = LaunchOptions.employee { calendar.employeeID = id }
                         if !didPickInitialMode { calendar.mode = LaunchOptions.mode ?? .agenda; didPickInitialMode = true }
                         if let route = LaunchOptions.route(calendar), path.isEmpty { path = [route] }
                     }
@@ -130,13 +131,16 @@ struct RootView: View {
         }
         // A size-class change sets the selection too and may push .settings; keep that route.
         .onChange(of: sidebarSelection) { path.removeAll { $0 != .settings } }
+        .onChange(of: calendar.employeeID) { path.removeAll { $0 != .settings } }
     }
 
     @ViewBuilder private func destination(_ route: Route) -> some View {
         switch route {
         case .appointment(let id):
             AppointmentDetailView(model: AppointmentDetailModel(id: id, api: model.api, reference: model.reference,
-                                                                ownerID: model.owner?.id, now: model.now),
+                                                                ownerID: model.calendar?.employeeID ?? model.owner?.id,
+                                                                canEditDocumentation: model.calendar?.isViewingOwner ?? true,
+                                                                now: model.now),
                                   startEditing: LaunchOptions.opensDocumentation)
         case .settings:
             settings
@@ -153,7 +157,7 @@ struct RootView: View {
 }
 
 /// Debug launch arguments for screenshots and UI tests:
-/// `-calendarMode agenda|day|week|month`, `-route settings|firstAppointment|documentation`.
+/// `-calendarMode agenda|day|week|month`, `-route settings|firstAppointment|documentation`, `-employee <id>`.
 enum LaunchOptions {
     private static var args: [String] { AppModel.launchArguments }
     private static func value(_ key: String) -> String? {
@@ -162,6 +166,9 @@ enum LaunchOptions {
 
     /// `-route documentation`: the first appointment with the documentation editor open.
     static var opensDocumentation: Bool { value("-route") == "documentation" }
+
+    /// `-employee e2`: open a colleague's calendar.
+    static var employee: EmployeeID? { value("-employee").map(EmployeeID.init) }
 
     static var mode: CalendarMode? { value("-calendarMode").flatMap(CalendarMode.init(rawValue:)) }
 

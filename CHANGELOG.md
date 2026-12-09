@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Kalender von Kollegen ansehen: Auswahl per Avatar-Button im Kalender-Header. Die Ansicht ist schreibgeschützt, die Dokumentation lässt sich nur im eigenen Kalender bearbeiten. Die Watch zeigt weiterhin nur die eigenen Termine.
+
 ## [0.2.1] - 2026-11-30
 
 ### Changed

@@ -19,6 +19,24 @@ private func model(today: Int = 14, mode: CalendarMode = .week, limit: Int? = ni
 
 @MainActor
 @Suite struct CalendarModelTests {
+    @Test func switchingToAColleagueKeepsTheOwner() {
+        let m = model()
+        #expect(m.isViewingOwner)
+        m.employeeID = EmployeeID("e2")
+        #expect(!m.isViewingOwner)
+        #expect(m.ownerID == EmployeeID("e1"))
+    }
+
+    @Test func switcherListsTheOwnerFirst() {
+        let a = Employee(id: EmployeeID("e2"), displayName: "Jonas Keller", initials: "JK")
+        let b = Employee(id: EmployeeID("e1"), displayName: "Anna Hartmann", initials: "AH")
+        let m = model()
+        m.reference = ReferenceData(employees: [a, b])
+        #expect(m.selectableEmployees.map(\.id.raw) == ["e1", "e2"])
+        m.employeeID = a.id
+        #expect(m.headerSubtitle?.contains("Jonas Keller") == true)
+    }
+
     @Test func weekShowsMondayToFriday() {
         let m = model()
         #expect(m.days.map(dom) == [12, 13, 14, 15, 16])

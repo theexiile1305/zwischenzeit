@@ -35,6 +35,15 @@ public final class CalendarModel {
     /// Compact width (iPhone): the week view shows this many consecutive days instead of the whole week.
     public var weekDayLimit: Int? { didSet { if weekDayLimit != oldValue { updateVisibleHours(); reloadIfNeeded() } } }
     public var employeeID: EmployeeID { didSet { if employeeID != oldValue { reload() } } }
+    /// The signed-in employee. Other employees' calendars are shown read-only.
+    public let ownerID: EmployeeID
+    public var isViewingOwner: Bool { employeeID == ownerID }
+    /// Name of the viewed colleague, nil on the own calendar.
+    public var viewedColleagueName: String? { isViewingOwner ? nil : reference.employee(employeeID)?.displayName }
+    /// Active employees for the switcher, the owner first.
+    public var selectableEmployees: [Employee] {
+        reference.employees.filter { $0.id == ownerID } + reference.employees.filter { $0.id != ownerID }
+    }
 
     public private(set) var appointments: [Appointment] = [] { didSet { indexAppointments(); updateVisibleHours() } }
     /// `appointments` split by practice-calendar day, so the grid and month do not filter the full list per cell.
@@ -79,6 +88,7 @@ public final class CalendarModel {
     public init(api: any TToolsAPI, employeeID: EmployeeID, reference: ReferenceData, now: @escaping () -> Date = { .now }) {
         self.api = api
         self.employeeID = employeeID
+        self.ownerID = employeeID
         self.reference = reference
         self.now = now
         self.anchor = PracticeCalendar.startOfDay(now())
@@ -182,12 +192,13 @@ public final class CalendarModel {
     /// when the title is a plain weekday.
     public var headerSubtitle: String? {
         let week = "KW \(PracticeCalendar.calendar.component(.weekOfYear, from: anchor))"
+        if let name = viewedColleagueName, mode == .month { return name }
         switch mode {
         case .agenda, .day:
             let date = PracticeCalendar.relativeDayName(anchor, now: now()) == nil
                 ? PracticeCalendar.format(anchor, "dMMMMyyyy") : PracticeCalendar.format(anchor, "EEEEdMMMM")
-            return "\(date) · \(week)"
-        case .week: return week
+            return [viewedColleagueName, "\(date) · \(week)"].compactMap { $0 }.joined(separator: " · ")
+        case .week: return [viewedColleagueName, week].compactMap { $0 }.joined(separator: " · ")
         case .month: return nil
         }
     }
